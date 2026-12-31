@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Zakat Penghasilan</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>  
+
+<div class="container">
+    <div class="header">
+        <h1>Riwayat Perhitungan Zakat Penghasilan</h1>
+        <div class="header-actions">
+            <span id="total-count" class="summary-badge">Total Data: 0</span>
+            <button class="btn-primary" onclick="openModal()">+ Tambah Perhitungan</button>
+            <button class="btn-refresh" onclick="fetchZakatData()">Refresh Data</button>
+        </div>
+    </div>
+
+    <div id="status-message" class="loading">Memuat data dari server...</div>
+
+    <div class="table-responsive" id="table-container" style="display: none;">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Periode</th>
+                    <th>Mode</th>
+                    <th class="text-right">Penghasilan Kotor</th>
+                    <th class="text-right">Penghasilan Bersih</th>
+                    <th class="text-right">Nisab Bulanan</th>
+                    <th>Wajib Zakat</th>
+                    <th class="text-right">Nominal Zakat</th>
+                    <th>Catatan</th>
+                    <th class="text-center">Aksi</th>
+                </tr>
+            </thead>
+            <tbody id="zakat-tbody"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Form Tambah Data -->
+<div id="zakat-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Hitung & Simpan Zakat Penghasilan</h2>
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+        </div>
+
+        <form id="zakat-form">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="bulan_periode">Bulan Periode</label>
+                    <select id="bulan_periode" required>
+                        <option value="1">Januari</option>
+                        <option value="2">Februari</option>
+                        <option value="3">Maret</option>
+                        <option value="4">April</option>
+                        <option value="5">Mei</option>
+                        <option value="6">Juni</option>
+                        <option value="7">Juli</option>
+                        <option value="8">Agustus</option>
+                        <option value="9">September</option>
+                        <option value="10">Oktober</option>
+                        <option value="11">November</option>
+                        <option value="12" selected>Desember</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="tahun_periode">Tahun Periode</label>
+                    <input type="number" id="tahun_periode" value="2026" min="2000" max="2100" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="mode_perhitungan">Mode Perhitungan</label>
+                <select id="mode_perhitungan" onchange="togglePengurangFields()" required>
+                    <option value="BRUTO" selected>BRUTO (Dari uang Kotor)</option>
+                    <option value="NETO">NETTO (Dikurangi Kebutuhan Pokok & Hutang)</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="gaji_pokok">Gaji Pokok (Rp)</label>
+                    <input type="number" id="gaji_pokok" placeholder="Contoh: 40000000" min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="penghasilan_lain">Penghasilan Lain / Bonus (Rp)</label>
+                    <input type="number" id="penghasilan_lain" value="0" min="0" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="pengurang_kebutuhan_pokok">Pengurang Kebutuhan Pokok (Rp)</label>
+                    <input type="number" id="pengurang_kebutuhan_pokok" value="0" min="0" disabled>
+                </div>
+
+                <div class="form-group">
+                    <label for="pengurang_hutang_jatuh_tempo">Hutang Jatuh Tempo (Rp)</label>
+                    <input type="number" id="pengurang_hutang_jatuh_tempo" value="0" min="0" disabled>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="catatan">Catatan</label>
+                <input type="text" id="catatan" placeholder="Contoh: Zakat Desember">
+            </div>
+
+            <div id="form-error" class="form-error" style="display: none;"></div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" onclick="closeModal()">Batal</button>
+                <button type="submit" id="btn-submit" class="btn-primary">Simpan Perhitungan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Konfirmasi Hapus -->
+<div id="delete-modal" class="modal">
+    <div class="modal-content modal-sm">
+        <div class="modal-header">
+            <h2>Konfirmasi Hapus Data</h2>
+            <span class="close-btn" onclick="closeDeleteModal()">&times;</span>
+        </div>
+
+        <p class="delete-text">
+            Apakah Anda yakin ingin menghapus data zakat periode <strong id="delete-periode-label">-</strong>? Tindakan ini tidak dapat dibatalkan.
+        </p>
+
+        <div id="delete-error" class="form-error" style="display: none;"></div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn-secondary" onclick="closeDeleteModal()">Batal</button>
+            <button type="button" id="btn-confirm-delete" class="btn-danger" onclick="confirmDeleteZakat()">Ya, Hapus</button>
+        </div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
